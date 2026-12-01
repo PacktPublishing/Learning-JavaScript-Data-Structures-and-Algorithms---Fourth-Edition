@@ -6,7 +6,7 @@ Book development — *Learning JavaScript Data Structures and Algorithms*, Packt
 
 A notebook (`.ipynb`) combines explanations, executable code cells, and their output. You open the file in Jupyter rather than installing the notebook itself.
 
-These notebooks run **JavaScript**. Python runs Jupyter's interface, Node.js executes the examples, and the **IJavascript kernel** connects the two. All Chapter 4 examples are included in [the notebook](src/chapter4/chapter4_examples.ipynb); you do not need separate JavaScript or TypeScript source files.
+These notebooks run **JavaScript**. Python runs Jupyter's interface, Node.js executes the examples, and the **IJavascript kernel** connects the two. The [Chapter 4 notebook](src/chapter4/chapter4_examples.ipynb) includes the runnable JavaScript examples and links to the companion TypeScript files.
 
 ### 1. Install the prerequisites
 
