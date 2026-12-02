@@ -8,6 +8,18 @@ A notebook (`.ipynb`) combines explanations, executable code cells, and their ou
 
 These notebooks run **JavaScript**. Python runs Jupyter's interface, Node.js executes the examples, and the **IJavascript kernel** connects the two. The [Chapter 4 notebook](src/chapter4/chapter4_examples.ipynb) includes the runnable JavaScript examples and links to the companion TypeScript files.
 
+### Move an existing Node 24 setup into this project
+
+On macOS, if you already have the patched **JavaScript (Node 24)** kernel installed under your user account as `jsbook-node24`, run this from the project root:
+
+```sh
+bash setup-local-jupyter.sh
+```
+
+The script copies the patched IJavascript installation into `.ijavascript`, installs JupyterLab in `.venv`, and registers a project-local kernel. After every chapter notebook runs successfully on Node 24, it removes the user-wide `jsbook-node24`, `jsbook`, and `javascript` kernels and uninstalls global IJavascript from Node 20.20.2 and 24.19.0. Use the manual setup below if you need those kernels for other projects or are setting up Jupyter for the first time.
+
+The script opens JupyterLab at the project root. Open any chapter notebook under `src` and select **JavaScript (Node 24)**. For later sessions, run `.venv/bin/jupyter lab` from the project root.
+
 ### 1. Install the prerequisites
 
 Install [Python 3](https://www.python.org/downloads/) and a [Node.js LTS release](https://nodejs.org/en/download/) (includes npm). If you already have them, skip their installation. Open a new terminal afterward.

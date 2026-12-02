@@ -1,5 +1,7 @@
 # Node.js dependencies
 node_modules/
+/.ijavascript/
+/.venv/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
