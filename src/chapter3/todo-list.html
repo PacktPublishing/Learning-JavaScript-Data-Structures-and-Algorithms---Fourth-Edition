@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Array-based TODO list</title>
+  <style>
+    .completed { text-decoration: line-through; }
+  </style>
+</head>
+<body>
+  <h1>My TODO List</h1>
+  <form id="taskForm">
+    <label for="newTaskInput">New task</label>
+    <input type="text" id="newTaskInput" required>
+    <button type="submit">Add</button>
+  </form>
+  <ul id="taskList"></ul>
+
+  <script>
+    const taskForm = document.getElementById('taskForm');
+    const newTaskInput = document.getElementById('newTaskInput');
+    const taskList = document.getElementById('taskList');
+    const tasks = [];
+
+    taskForm.addEventListener('submit', addTask);
+
+    function addTask(event) {
+      event.preventDefault();
+      const text = newTaskInput.value.trim();
+      if (text === '') return;
+
+      tasks.push({ text, completed: false });
+      renderTasks();
+      newTaskInput.value = '';
+      newTaskInput.focus();
+    }
+
+    function renderTasks() {
+      taskList.replaceChildren();
+
+      tasks.forEach((task, index) => {
+        const listItem = document.createElement('li');
+        const label = document.createElement('label');
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = task.completed;
+        checkbox.addEventListener('change', () => toggleComplete(index));
+
+        const taskText = document.createElement('span');
+        taskText.textContent = task.text;
+        taskText.classList.toggle('completed', task.completed);
+
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.textContent = 'Delete';
+        deleteButton.addEventListener('click', () => removeTask(index));
+
+        label.append(checkbox, ' ', taskText);
+        listItem.append(label, ' ', deleteButton);
+        taskList.appendChild(listItem);
+      });
+    }
+
+    function toggleComplete(index) {
+      tasks[index].completed = !tasks[index].completed;
+      renderTasks();
+      taskList.children[index].querySelector('input').focus();
+    }
+
+    function removeTask(index) {
+      tasks.splice(index, 1);
+      renderTasks();
+      newTaskInput.focus();
+    }
+  </script>
+</body>
+</html>
