@@ -14,7 +14,7 @@ interface EditorAction {
     editorText += character;
     undoStack.push({ type: 'typing', text: character });
   }
-  console.log(undoStack.peek());
+  console.log(undoStack.peek()); // { type: 'typing', text: 'k' }
   console.log(undoStack.size); // 5
 
   const lastAction = undoStack.pop();
@@ -22,7 +22,7 @@ interface EditorAction {
     editorText = editorText.slice(0, editorText.length - lastAction.text.length);
     console.log('Undo:', lastAction);
   }
-  console.log(editorText); // Stac
+  console.log(editorText); // 'Stac'
   console.log(undoStack.size); // 4
 })();
 
