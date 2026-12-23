@@ -1,30 +1,26 @@
 import Stack from "./stack";
 
-interface EditorAction {
-  type: 'typing';
-  text: string;
-}
+const stack = new Stack<number>();
+stack.push(10);
+stack.push(20);
+stack.push(30);
+console.log(stack.toString()); // 10, 20, 30
 
-(() => {
-  const undoStack = new Stack<EditorAction>();
-  console.log(undoStack.isEmpty()); // true
-  let editorText = '';
+console.log(stack.peek()); // 30
+console.log(stack.toString()); // 10, 20, 30
 
-  for (const character of 'Stack') {
-    editorText += character;
-    undoStack.push({ type: 'typing', text: character });
-  }
-  console.log(undoStack.peek()); // { type: 'typing', text: 'k' }
-  console.log(undoStack.size); // 5
+console.log(stack.pop()); // 30
+console.log(stack.toString()); // 10, 20
+console.log(stack.size); // 2
 
-  const lastAction = undoStack.pop();
-  if (lastAction !== undefined) {
-    editorText = editorText.slice(0, editorText.length - lastAction.text.length);
-    console.log('Undo:', lastAction);
-  }
-  console.log(editorText); // 'Stac'
-  console.log(undoStack.size); // 4
-})();
+stack.clear();
+console.log(stack.size); // 0
+console.log(stack.isEmpty()); // true
+console.log(stack.pop()); // undefined
+console.log(stack.peek()); // undefined
+
+// Run the typing and undo demonstration.
+import "./undo";
 
 function decimalToBinary(value: number): string {
   if (!Number.isSafeInteger(value) || value < 0) {
@@ -103,13 +99,15 @@ function isValidParentheses(input: string): boolean {
   return stack.length === 0;
 }
 
-console.log(isValidParentheses('()'));   // true
-console.log(isValidParentheses('([])')); // true
-console.log(isValidParentheses('(]'));   // false
-console.log(isValidParentheses('([)]')); // false
-console.log(isValidParentheses('(('));   // false
-console.log(isValidParentheses(''));     // true
-console.log(isValidParentheses('ab'));   // false
+console.log(isValidParentheses("")); // true
+console.log(isValidParentheses("()[]{}")); // true
+console.log(isValidParentheses("([])")); // true
+console.log(isValidParentheses("(]")); // false
+console.log(isValidParentheses("([)]")); // false
+console.log(isValidParentheses("((")); // false
+console.log(isValidParentheses(")(")); // false
+console.log(isValidParentheses("(ab)")); // false
+console.log(isValidParentheses("(")); // false
 
 class MinStack {
   private values: number[] = [];
@@ -153,12 +151,13 @@ class MinStack {
   console.log(minStack.top());    // 0
   console.log(minStack.getMin()); // -2
 
-  const duplicates = new MinStack();
-  duplicates.push(2);
-  duplicates.push(1);
-  duplicates.push(1);
-  duplicates.pop();
-  console.log('One minimum remains:', duplicates.getMin()); // 1
-  duplicates.pop();
-  console.log('Previous minimum restored:', duplicates.getMin()); // 2
+  const duplicateStack = new MinStack();
+  duplicateStack.push(2);
+  duplicateStack.push(1);
+  duplicateStack.push(1);
+  console.log(duplicateStack.getMin()); // 1
+  duplicateStack.pop();
+  console.log('One minimum remains:', duplicateStack.getMin()); // 1
+  duplicateStack.pop();
+  console.log('Previous minimum restored:', duplicateStack.getMin()); // 2
 })();

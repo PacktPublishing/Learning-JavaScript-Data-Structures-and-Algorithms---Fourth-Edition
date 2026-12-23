@@ -18,7 +18,12 @@ function solveMaze(grid: Cell[][]): Position[] | null {
 
   const stack: SearchState[] = [];
   const visited = new Set<string>();
-  const directions: Position[] = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+  const directions: Position[] = [
+    [0, 1],  // right
+    [1, 0],  // down
+    [0, -1], // left
+    [-1, 0], // up
+  ];
   stack.push({ row: startRow, column: startColumn, path: [[startRow, startColumn]] });
 
   while (stack.length > 0) {
@@ -29,7 +34,7 @@ function solveMaze(grid: Cell[][]): Position[] | null {
     if (visited.has(key)) continue;
     visited.add(key);
 
-    if (grid[row][column] === 'G') return path;
+    if (grid[row]?.[column] === 'G') return path;
 
     for (const [rowChange, columnChange] of directions) {
       const nextRow = row + rowChange;
@@ -38,7 +43,7 @@ function solveMaze(grid: Cell[][]): Position[] | null {
         && nextColumn >= 0 && nextColumn < columns;
       if (!insideMaze) continue;
       const nextKey = `${nextRow},${nextColumn}`;
-      const isWall = grid[nextRow][nextColumn] === 1;
+      const isWall = grid[nextRow]?.[nextColumn] === 1;
       if (!isWall && !visited.has(nextKey)) {
         stack.push({
           row: nextRow,
