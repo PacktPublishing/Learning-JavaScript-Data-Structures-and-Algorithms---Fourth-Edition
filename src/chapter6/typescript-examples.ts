@@ -17,7 +17,7 @@ class DoublyLinkedList<T> {
     return this.length;
   }
 
-  append(value: T): void {
+  append(value: T): DoublyLinkedNode<T> {
     const node = new DoublyLinkedNode(value, this.tail);
     if (this.tail === null) {
       this.head = node;
@@ -26,36 +26,39 @@ class DoublyLinkedList<T> {
     }
     this.tail = node;
     this.length += 1;
+    return node;
+  }
+
+  // The node must still belong to this list and have intact links.
+  removeNode(node: DoublyLinkedNode<T>): T {
+    if (node.previous !== null) {
+      node.previous.next = node.next;
+    } else {
+      this.head = node.next;
+    }
+    if (node.next !== null) {
+      node.next.previous = node.previous;
+    } else {
+      this.tail = node.previous;
+    }
+    node.previous = null;
+    node.next = null;
+    this.length -= 1;
+    return node.value;
   }
 
   removeFirst(): T | undefined {
     if (this.head === null) {
       return undefined;
     }
-    const value = this.head.value;
-    this.head = this.head.next;
-    if (this.head === null) {
-      this.tail = null;
-    } else {
-      this.head.previous = null;
-    }
-    this.length -= 1;
-    return value;
+    return this.removeNode(this.head);
   }
 
   removeLast(): T | undefined {
     if (this.tail === null) {
       return undefined;
     }
-    const value = this.tail.value;
-    this.tail = this.tail.previous;
-    if (this.tail === null) {
-      this.head = null;
-    } else {
-      this.tail.next = null;
-    }
-    this.length -= 1;
-    return value;
+    return this.removeNode(this.tail);
   }
 
   first(): T | undefined {
@@ -65,16 +68,30 @@ class DoublyLinkedList<T> {
   last(): T | undefined {
     return this.tail?.value;
   }
+
+  nextNode(node: DoublyLinkedNode<T>): DoublyLinkedNode<T> | null {
+    return node.next;
+  }
+
+  previousNode(node: DoublyLinkedNode<T>): DoublyLinkedNode<T> | null {
+    return node.previous;
+  }
 }
 
 const playlist = new DoublyLinkedList<string>();
-playlist.append('Come Together');
-playlist.append('Hey Jude');
-playlist.append('Let It Be');
-console.log('First and last:', playlist.first(), playlist.last());
-console.log('Removed first:', playlist.removeFirst());
-console.log('Removed last:', playlist.removeLast());
-console.log('Remaining track:', playlist.first());
+const firstTrack = playlist.append('Florida!!!');
+const secondTrack = playlist.append("The Bard's Song");
+playlist.append('Nothing Else Matters');
+let current = firstTrack;
+console.log('Playing:', current.value);
+current = playlist.nextNode(current) ?? current;
+console.log('Next:', current.value);
+current = playlist.previousNode(current) ?? current;
+console.log('Previous:', current.value);
+playlist.removeNode(secondTrack);
+current = playlist.nextNode(current) ?? current;
+console.log('Next after removal:', current.value);
+console.log('Playlist size:', playlist.size);
 
 class CircularNode<T> {
   next: CircularNode<T>;
@@ -117,4 +134,4 @@ const workers = new CircularList<string>();
 workers.append('vision-worker');
 workers.append('language-worker');
 workers.append('review-worker');
-console.log('Six turns:', workers.values(6));
+console.log(workers.values(6));
