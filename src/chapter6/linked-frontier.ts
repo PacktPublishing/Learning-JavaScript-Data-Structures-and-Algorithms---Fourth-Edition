@@ -1,19 +1,15 @@
 export {};
 
-type Location = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
-
-interface SearchState {
-  location: Location;
-}
+type SearchLocation = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
 
 class FrontierNode {
   constructor(
-    public state: SearchState,
+    public location: SearchLocation,
     public next: FrontierNode | null = null,
   ) {}
 }
 
-const graph: Record<Location, Location[]> = {
+const graph: Record<SearchLocation, SearchLocation[]> = {
   A: ['B', 'C'],
   B: ['D', 'E'],
   C: ['F'],
@@ -22,59 +18,77 @@ const graph: Record<Location, Location[]> = {
   F: [],
 };
 
-function findPath(start: Location, goal: Location): Location[] | null {
-  let frontierHead: FrontierNode | null = null;
-  let frontierTail: FrontierNode | null = null;
-  const predecessor = new Map<Location, Location | null>([[start, null]]);
-
-  function enqueue(state: SearchState): void {
-    const node = new FrontierNode(state);
-    if (frontierTail === null) {
-      frontierHead = node;
-      frontierTail = node;
+class Frontier {
+  private head: FrontierNode | null = null;
+  private tail: FrontierNode | null = null;
+  enqueue(location: SearchLocation): void {
+    const node = new FrontierNode(location);
+    if (this.tail === null) {
+      this.head = node;
+      this.tail = node;
     } else {
-      frontierTail.next = node;
-      frontierTail = node;
+      this.tail.next = node;
+      this.tail = node;
     }
   }
 
-  function dequeue(): SearchState | undefined {
-    if (frontierHead === null) {
+  dequeue(): SearchLocation | undefined {
+    if (this.head === null) {
       return undefined;
     }
-    const state = frontierHead.state;
-    frontierHead = frontierHead.next;
-    if (frontierHead === null) {
-      frontierTail = null;
+    const location = this.head.location;
+    this.head = this.head.next;
+    if (this.head === null) {
+      this.tail = null;
     }
-    return state;
+    return location;
   }
 
-  enqueue({ location: start });
-  while (frontierHead !== null) {
-    const current = dequeue();
+  isEmpty(): boolean {
+    return this.head === null;
+  }
+}
+
+function reconstructPath(
+  goal: SearchLocation,
+  predecessors: Map<SearchLocation, SearchLocation | null>,
+): SearchLocation[] {
+  const path: SearchLocation[] = [];
+  let current: SearchLocation | null = goal;
+  while (current !== null) {
+    path.push(current);
+    current = predecessors.get(current) ?? null;
+  }
+
+  return path.reverse();
+}
+
+function findPath(
+  start: SearchLocation,
+  goal: SearchLocation,
+): SearchLocation[] | null {
+  const frontier = new Frontier();
+  const predecessors = new Map<SearchLocation, SearchLocation | null>();
+  frontier.enqueue(start);
+  predecessors.set(start, null);
+  while (!frontier.isEmpty()) {
+    const current = frontier.dequeue();
     if (current === undefined) {
       break;
     }
-    // Goal test
-    if (current.location === goal) {
-      const path: Location[] = [];
-      let location: Location | null = goal;
-      while (location !== null) {
-        path.push(location);
-        location = predecessor.get(location) ?? null;
-      }
-      return path.reverse();
+    if (current === goal) {
+      return reconstructPath(current, predecessors);
     }
-    for (const neighbor of graph[current.location]) {
-      if (!predecessor.has(neighbor)) {
-        predecessor.set(neighbor, current.location);
-        enqueue({ location: neighbor });
+    for (const neighbor of graph[current]) {
+      if (!predecessors.has(neighbor)) {
+        predecessors.set(neighbor, current);
+        frontier.enqueue(neighbor);
       }
     }
   }
+
   return null;
 }
 
-console.log('A to F:', findPath('A', 'F'));
-console.log('F to A:', findPath('F', 'A'));
+console.log(findPath('A', 'F'));
+console.log(findPath('F', 'A'));

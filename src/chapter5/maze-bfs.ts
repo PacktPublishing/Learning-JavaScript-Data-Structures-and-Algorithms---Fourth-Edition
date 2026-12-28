@@ -22,10 +22,14 @@ function solveMazeWithBfs(grid: Cell[][]): Position[] | null {
   const visited = new Set([`${startRow},${startColumn}`]);
   const directions: Position[] = [[0, 1], [1, 0], [0, -1], [-1, 0]];
 
-  for (let head = 0; head < queue.length; head++) {
+  for (let head = 0; head < queue.length; head += 1) {
     const current = queue[head];
+    if (current === undefined) {
+      break;
+    }
+
     const [row, column] = current.position;
-    if (grid[row][column] === 'G') {
+    if (grid[row]?.[column] === 'G') {
       const path: Position[] = [];
       let state: SearchState | undefined = current;
       while (state !== undefined) {

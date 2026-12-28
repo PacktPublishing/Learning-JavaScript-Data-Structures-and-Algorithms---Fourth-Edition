@@ -18,16 +18,17 @@ export default class LinkedList<T> {
     return this.length === 0;
   }
 
-  prepend(value: T): void {
+  prepend(value: T): LinkedListNode<T> {
     const node = new LinkedListNode(value, this.head);
     this.head = node;
     if (this.tail === null) {
       this.tail = node;
     }
     this.length += 1;
+    return node;
   }
 
-  append(value: T): void {
+  append(value: T): LinkedListNode<T> {
     const node = new LinkedListNode(value);
     if (this.tail === null) {
       this.head = node;
@@ -36,6 +37,7 @@ export default class LinkedList<T> {
     }
     this.tail = node;
     this.length += 1;
+    return node;
   }
 
   first(): T | undefined {
@@ -88,6 +90,17 @@ export default class LinkedList<T> {
       current = current.next;
     }
     return undefined;
+  }
+
+  // The node must still belong to this list and have intact links.
+  insertAfter(node: LinkedListNode<T>, value: T): LinkedListNode<T> {
+    const newNode = new LinkedListNode(value, node.next);
+    node.next = newNode;
+    if (this.tail === node) {
+      this.tail = newNode;
+    }
+    this.length += 1;
+    return newNode;
   }
 
   clear(): void {

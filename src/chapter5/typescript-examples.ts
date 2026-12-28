@@ -29,7 +29,7 @@ import Queue from './queue';
   function hotPotato(players: string[], passes: number): string | undefined {
     if (players.length === 0) return undefined;
     if (!Number.isInteger(passes) || passes < 0) {
-      throw new RangeError('Passes must be a nonnegative integer');
+      throw new Error('Passes must be a non-negative integer');
     }
 
     const queue = new Queue<string>();
@@ -39,7 +39,7 @@ import Queue from './queue';
 
     while (queue.size > 1) {
       const rotations = passes % queue.size;
-      for (let pass = 0; pass < rotations; pass++) {
+      for (let pass = 0; pass < rotations; pass += 1) {
         const player = queue.dequeue();
         if (player !== undefined) queue.enqueue(player);
       }
@@ -51,4 +51,53 @@ import Queue from './queue';
 
   const winner = hotPotato(['Ada', 'Grace', 'Linus', 'Edsger'], 3);
   console.log('Winner:', winner);
+})();
+
+(() => {
+  type AgentTask = {
+    description: string;
+    urgent: boolean;
+  };
+
+  const tasks = new Deque<AgentTask>();
+
+  function scheduleTask(task: AgentTask): void {
+    if (task.urgent) {
+      tasks.addFront(task);
+    } else {
+      tasks.addRear(task);
+    }
+  }
+
+  function processTasks(): void {
+    while (!tasks.isEmpty()) {
+      const task = tasks.removeFront();
+
+      if (task !== undefined) {
+        console.log(`Processing: ${task.description}`);
+      }
+    }
+  }
+
+  scheduleTask({
+    description: 'Retrieve relevant documents',
+    urgent: false,
+  });
+
+  scheduleTask({
+    description: 'Generate a document summary',
+    urgent: false,
+  });
+
+  scheduleTask({
+    description: 'Handle a user correction',
+    urgent: true,
+  });
+
+  scheduleTask({
+    description: 'Prepare the final response',
+    urgent: false,
+  });
+
+  processTasks();
 })();
